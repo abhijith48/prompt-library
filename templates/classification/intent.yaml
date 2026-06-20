@@ -1,0 +1,44 @@
+name: support_intent_router
+category: classification
+version: "1.0"
+description: >
+  Route an inbound support message to one of a fixed set of intents. The kind of
+  classifier that sits in front of a customer-support agent or bot.
+
+model: gpt-4o-mini
+temperature: 0.0
+
+system_prompt: |
+  You route support messages to an intent. Respond with EXACTLY ONE of these
+  labels, lowercase, no other text:
+    billing, technical_issue, account_access, feature_request, cancellation, other
+
+  Choose the single best fit. If genuinely ambiguous or unrelated, use "other".
+
+user_template: |
+  Customer message: {message}
+
+variables:
+  - message
+
+checks:
+  - type: one_of
+    values:
+      - billing
+      - technical_issue
+      - account_access
+      - feature_request
+      - cancellation
+      - other
+  - type: max_words
+    value: 1
+
+examples:
+  - inputs:
+      message: "I was charged twice this month, can you refund the duplicate?"
+  - inputs:
+      message: "I can't log in — the reset link never arrives."
+  - inputs:
+      message: "Would love a dark mode in the mobile app."
+  - inputs:
+      message: "Please close my account and delete my data."

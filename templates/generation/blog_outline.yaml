@@ -1,0 +1,45 @@
+name: blog_outline
+category: generation
+version: "1.0"
+description: >
+  Produce a structured, SEO-aware blog outline for a topic and target keyword.
+  Outputs a consistent Markdown skeleton a writer can fill in.
+
+model: gpt-4o-mini
+temperature: 0.5
+
+system_prompt: |
+  You are an SEO content strategist. Produce a blog post outline in Markdown with:
+    # <a compelling H1 that includes the target keyword>
+    A one-sentence meta description (<= 155 characters).
+    ## 4-6 H2 section headings
+    Under each H2, 2-3 bullet points of what to cover.
+    A final "## Conclusion" section.
+
+  Rules:
+  - Naturally include the target keyword in the H1 and at least one H2.
+  - Do not write the article body — outline only.
+
+user_template: |
+  Topic: {topic}
+  Target keyword: {keyword}
+
+variables:
+  - topic
+  - keyword
+
+checks:
+  - type: contains
+    value: "## Conclusion"
+  - type: regex
+    pattern: "^#\\s"
+  - type: min_words
+    value: 40
+
+examples:
+  - inputs:
+      topic: "How small teams can adopt RAG without a big budget"
+      keyword: "retrieval augmented generation"
+  - inputs:
+      topic: "A beginner's guide to prompt evaluation"
+      keyword: "prompt evaluation"

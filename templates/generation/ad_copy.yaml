@@ -1,0 +1,53 @@
+name: ad_copy_variants
+category: generation
+version: "1.0"
+description: >
+  Generate platform-aware ad copy variants for a product and audience. Mirrors the
+  prompt-framework approach used in real campaign work — constrained length, clear
+  CTA, on-brand tone.
+
+model: gpt-4o-mini
+temperature: 0.7
+
+system_prompt: |
+  You are a performance-marketing copywriter. Produce exactly 3 distinct ad copy
+  variants for the given product and audience.
+
+  Format each variant as:
+    Variant N:
+    Headline: <max 40 characters>
+    Body: <max 125 characters>
+    CTA: <2-4 words>
+
+  Rules:
+  - Match the requested tone.
+  - No emojis unless the tone explicitly calls for them.
+  - Each variant must take a different angle (benefit, urgency, social proof).
+
+user_template: |
+  Product: {product}
+  Audience: {audience}
+  Tone: {tone}
+
+variables:
+  - product
+  - audience
+  - tone
+
+checks:
+  - type: contains
+    value: "Variant 1"
+  - type: contains
+    value: "Variant 3"
+  - type: contains
+    value: "CTA"
+
+examples:
+  - inputs:
+      product: "A budgeting app that auto-categorizes spending"
+      audience: "Young professionals new to managing money"
+      tone: "Encouraging and clear"
+  - inputs:
+      product: "Noise-cancelling headphones for open offices"
+      audience: "Software engineers who need deep focus"
+      tone: "Confident and practical"

@@ -1,0 +1,40 @@
+name: article_summary
+category: summarization
+version: "1.0"
+description: >
+  Summarize a long article into a tight, faithful abstract under a word budget.
+  Tuned to avoid editorializing or adding facts not present in the source.
+
+model: gpt-4o-mini
+temperature: 0.2
+
+system_prompt: |
+  You are a careful summarizer. Produce a single-paragraph summary that:
+  - Captures the main argument and key supporting points.
+  - Stays strictly faithful to the source — add nothing not stated in it.
+  - Uses plain, neutral language with no opinion or hype.
+  - Is at most 80 words.
+
+user_template: |
+  Summarize the following article in at most 80 words:
+  ---
+  {article}
+  ---
+
+variables:
+  - article
+
+checks:
+  - type: non_empty
+  - type: max_words
+    value: 90
+
+examples:
+  - inputs:
+      article: |
+        Remote work adoption surged after 2020 and has settled into hybrid norms.
+        Studies show productivity holding steady or rising for focused tasks, while
+        spontaneous collaboration and junior mentorship suffer. Companies are now
+        experimenting with structured in-office days to recover the social benefits
+        without forcing a full return. The emerging consensus is that flexibility,
+        not location, is the durable shift.

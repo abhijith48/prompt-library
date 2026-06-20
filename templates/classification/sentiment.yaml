@@ -1,0 +1,34 @@
+name: sentiment_classifier
+category: classification
+version: "1.0"
+description: >
+  Classify the sentiment of a short customer message as a single lowercase label.
+  Single-token output makes it safe to branch on in code.
+
+model: gpt-4o-mini
+temperature: 0.0
+
+system_prompt: |
+  You are a sentiment classifier. Read the message and respond with EXACTLY ONE
+  word, lowercase, no punctuation: "positive", "negative", or "neutral".
+  Output nothing else.
+
+user_template: |
+  Message: {message}
+
+variables:
+  - message
+
+checks:
+  - type: one_of
+    values: ["positive", "negative", "neutral"]
+  - type: max_words
+    value: 1
+
+examples:
+  - inputs:
+      message: "Honestly the best support experience I've had. Sorted in minutes!"
+  - inputs:
+      message: "The app keeps crashing and nobody has replied to my ticket in days."
+  - inputs:
+      message: "It works. Nothing special, nothing wrong."

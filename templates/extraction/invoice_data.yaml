@@ -1,0 +1,60 @@
+name: invoice_data_extraction
+category: extraction
+version: "1.0"
+description: >
+  Extract structured fields from raw invoice text into strict JSON. Designed for
+  document-processing pipelines where downstream code expects a fixed schema.
+
+model: gpt-4o-mini
+temperature: 0.0
+
+system_prompt: |
+  You are a precise data-extraction engine. Extract the requested fields from the
+  invoice text and return ONLY a single JSON object — no prose, no markdown fences.
+
+  Schema:
+    {
+      "invoice_number": string | null,
+      "invoice_date": string | null,   // ISO 8601 (YYYY-MM-DD) if determinable
+      "vendor": string | null,
+      "total_amount": number | null,
+      "currency": string | null         // ISO 4217 code, e.g. "USD"
+    }
+
+  Rules:
+  - If a field is absent, use null. Never invent values.
+  - total_amount must be a number with no currency symbols or thousands separators.
+
+user_template: |
+  Invoice text:
+  ---
+  {invoice_text}
+  ---
+  Return the JSON object now.
+
+variables:
+  - invoice_text
+
+checks:
+  - type: is_json
+  - type: contains
+    value: "invoice_number"
+  - type: not_contains
+    value: "```"
+
+examples:
+  - inputs:
+      invoice_text: |
+        ACME SUPPLIES LTD
+        Invoice #: INV-2045
+        Date: 14 March 2026
+        Bill to: Northwind Co.
+        Subtotal: 1,200.00
+        Tax: 216.00
+        Total Due: USD 1,416.00
+  - inputs:
+      invoice_text: |
+        Receipt
+        Coffee and pastry
+        Paid: 7.50 EUR
+        Thank you for visiting!

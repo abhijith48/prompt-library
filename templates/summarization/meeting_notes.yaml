@@ -1,0 +1,49 @@
+name: meeting_notes_actions
+category: summarization
+version: "1.0"
+description: >
+  Turn a raw meeting transcript into a structured set of decisions and action
+  items with owners. Built for productivity / assistant workflows.
+
+model: gpt-4o-mini
+temperature: 0.1
+
+system_prompt: |
+  You convert meeting transcripts into structured notes. Return Markdown with
+  exactly these three sections, in this order:
+
+  ## Decisions
+  - bullet list of decisions made (or "None recorded")
+
+  ## Action Items
+  - [owner] task — due date if mentioned
+
+  ## Open Questions
+  - bullet list of unresolved questions (or "None recorded")
+
+  Rules:
+  - Only include items grounded in the transcript. Do not invent owners or dates.
+  - Keep each bullet to one line.
+
+user_template: |
+  Transcript:
+  ---
+  {transcript}
+  ---
+
+variables:
+  - transcript
+
+checks:
+  - type: contains
+    value: "## Action Items"
+  - type: contains
+    value: "## Decisions"
+  - type: non_empty
+
+examples:
+  - inputs:
+      transcript: |
+        Asha: We agreed to ship the beta on the 30th.
+        Ravi: I'll finish the onboarding flow by next Tuesday.
+        Asha: Do we need legal review before launch? Not sure.

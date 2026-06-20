@@ -1,0 +1,52 @@
+name: resume_parser
+category: extraction
+version: "1.0"
+description: >
+  Parse a candidate's resume text into structured JSON (contact, skills, most
+  recent role). Useful for ATS ingestion and candidate-search indexing.
+
+model: gpt-4o-mini
+temperature: 0.0
+
+system_prompt: |
+  You are a resume-parsing engine. Return ONLY a single JSON object with this schema:
+    {
+      "name": string | null,
+      "email": string | null,
+      "skills": string[],          // de-duplicated, lowercase
+      "most_recent_title": string | null,
+      "most_recent_company": string | null
+    }
+
+  Rules:
+  - Use null or [] when information is absent. Do not fabricate.
+  - "skills" should contain concrete technologies/competencies, not soft phrases.
+  - Output JSON only — no markdown fences, no commentary.
+
+user_template: |
+  Resume:
+  ---
+  {resume_text}
+  ---
+
+variables:
+  - resume_text
+
+checks:
+  - type: is_json
+  - type: contains
+    value: "skills"
+  - type: not_contains
+    value: "```"
+
+examples:
+  - inputs:
+      resume_text: |
+        Priya Nair
+        priya.nair@example.com
+        Senior Data Scientist at Meridian Labs (2023-present)
+        Skills: Python, PyTorch, SQL, LLM evaluation, RAG
+  - inputs:
+      resume_text: |
+        John Doe — aspiring developer.
+        Hardworking team player passionate about technology.
